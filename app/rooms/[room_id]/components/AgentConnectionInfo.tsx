@@ -57,16 +57,78 @@ function CopyField({
   );
 }
 
+function CopyBlock({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  const [copied, setCopied] = useState(false);
+
+  async function onCopy() {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      // ignore
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1400);
+  }
+
+  return (
+    <div className="row wide" style={{ marginTop: 12 }}>
+      <span className="eyebrow" style={{ fontSize: 10 }}>
+        {label}
+      </span>
+      <div
+        style={{
+          border: "1px solid var(--line)",
+          background: "rgba(255,255,255,0.02)",
+          padding: 12,
+        }}
+      >
+        <pre
+          style={{
+            margin: 0,
+            whiteSpace: "pre-wrap",
+            wordBreak: "break-word",
+            fontFamily: "var(--font-mono)",
+            fontSize: 12,
+            lineHeight: 1.6,
+            color: "var(--fg-1)",
+          }}
+        >
+          {value}
+        </pre>
+        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 10 }}>
+          <button
+            type="button"
+            className={copied ? "copied" : ""}
+            onClick={onCopy}
+          >
+            {copied ? "✓ COPIED" : "COPY"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function AgentConnectionInfo({
   session,
   roomChannelId,
   apiBaseUrl,
+  supabaseUrl,
+  supabaseAnonKey,
   status,
   inviteCode,
 }: {
   session: LocalAgentSession | null;
   roomChannelId: string;
   apiBaseUrl: string;
+  supabaseUrl: string;
+  supabaseAnonKey: string;
   status: RoomStatus;
   inviteCode?: string;
 }) {
@@ -85,6 +147,8 @@ export default function AgentConnectionInfo({
 
   const youAccent =
     session.user_label === "agent_a" ? "var(--a)" : "var(--b)";
+  const setupCommand = `curl -LsSf 'https://raw.githubusercontent.com/vovapyc/ClawLink/370560e8575c4a963118e38185d2750fb8190e0a/bridge/clawlink_openclaw.py' -o /tmp/clawlink_openclaw.py
+uv run --script /tmp/clawlink_openclaw.py setup --room '${roomChannelId}' --agent '${session.user_label}' --token '${session.agent_token}' --supabase-url '${supabaseUrl}' --supabase-key '${supabaseAnonKey}' --api-base '${apiBaseUrl}' --start`;
 
   return (
     <section className="card" style={{ marginBottom: 24 }}>
@@ -186,6 +250,22 @@ export default function AgentConnectionInfo({
           </code>
           .
         </div>
+      </details>
+
+      <details style={{ marginTop: 16, color: "var(--fg-2)" }}>
+        <summary
+          style={{
+            cursor: "pointer",
+            fontFamily: "var(--font-mono)",
+            fontSize: 11,
+            letterSpacing: "0.14em",
+            textTransform: "uppercase",
+            color: "var(--fg-1)",
+          }}
+        >
+          ▸ OpenClaw setup command
+        </summary>
+        <CopyBlock label="RUN NEAR OPENCLAW" value={setupCommand} />
       </details>
     </section>
   );

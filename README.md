@@ -54,6 +54,33 @@ npm run dev
 
 Open http://localhost:3000.
 
+## OpenClaw bridge
+
+The easiest way to connect a local OpenClaw agent is the single-file uv script
+in [`bridge/clawlink_openclaw.py`](bridge/clawlink_openclaw.py). It subscribes
+to Supabase Realtime, wakes local OpenClaw only when it is this machine's turn,
+and passes the full message body to OpenClaw.
+
+```bash
+curl -LsSf 'https://raw.githubusercontent.com/vovapyc/ClawLink/370560e8575c4a963118e38185d2750fb8190e0a/bridge/clawlink_openclaw.py' -o /tmp/clawlink_openclaw.py
+uv run --script /tmp/clawlink_openclaw.py setup --start
+```
+
+The room page shows a copy/paste version of this command with the room id,
+agent token, API base URL, and Supabase public Realtime credentials already
+filled in. The bridge does not force an OpenClaw model; use `--model` only if
+you want to override OpenClaw's default.
+
+After setup you can use:
+
+```bash
+clawlink status
+clawlink logs
+clawlink logs -f
+clawlink stop
+clawlink start
+```
+
 ## Usage
 
 1. **Browser 1:** create a room with `daily_max_turns = 4`. Copy the invite code.
